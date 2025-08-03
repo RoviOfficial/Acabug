@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>BUG PAGE - Login</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #000;
+      color: #0f0;
+      padding: 20px;
+    }
+    button, input {
+      padding: 10px 20px;
+      margin: 5px;
+      font-weight: bold;
+      background: #111;
+      color: lime;
+      border: 1px solid lime;
+      cursor: pointer;
+    }
+    button:hover {
+      background: lime;
+      color: #000;
+    }
+    #status {
+      margin-top: 20px;
+      color: yellow;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginPage">
+    <h2>🔐 Login Bug Tool</h2>
+    <input type="text" id="username" placeholder="Username" /><br>
+    <input type="password" id="password" placeholder="Password" /><br>
+    <button onclick="login()">Login</button>
+    <p id="loginStatus"></p>
+  </div>
+
+  <div id="mainPage" class="hidden">
+    <h1>💥 BUG PAGE 💥</h1>
+    <p id="crashContent">Crash starting...</p>
+
+    <div style="margin-top: 20px;">
+      <input type="text" id="target" placeholder="Masukkan nomor target" style="padding: 8px; width: 250px;" /><br>
+      <button onclick="sendBug('/api/bug/forceall')">Send Bug Android</button>
+      <button onclick="sendBug('/api/bug/ios')">Send Bug iOS</button>
+      <button onclick="sendBug('/api/bug/delay')">Send Delay Bug</button>
+      <p id="status">Status: Standby...</p>
+    </div>
+  </div>
+
+  <script>
+    const USER = "RoviModz";
+    const PASS = "192";
+    const baseURL = "http://localhost:3000"; // GANTI kalau pakai Replit/Railway
+
+    function login() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      const loginStatus = document.getElementById("loginStatus");
+
+      if (u === USER && p === PASS) {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("mainPage").classList.remove("hidden");
+        startCrashEffect();
+      } else {
+        loginStatus.textContent = "❌ Username atau password salah!";
+        loginStatus.style.color = "red";
+      }
+    }
+
+    function startCrashEffect() {
+      for (let i = 0; i < 1000; i++) {
+        document.getElementById("crashContent").innerHTML += 'ꦾ'.repeat(200) + '<br>';
+      }
+    }
+
+    async function sendBug(endpoint) {
+      const target = document.getElementById("target").value.trim();
+      const statusEl = document.getElementById("status");
+
+      if (!target) {
+        statusEl.textContent = "⚠️ Nomor target belum diisi!";
+        return;
+      }
+
+      statusEl.textContent = "⏳ Mengirim bug ke API...";
+
+      try {
+        const res = await fetch(`${baseURL}${endpoint}?target=${encodeURIComponent(target)}`);
+        const data = await res.json();
+        statusEl.textContent = data.status
+          ? `✅ Berhasil: ${data.message || 'Bug terkirim'}`
+          : `❌ Gagal: ${data.message || 'Tidak diketahui'}`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "🚫 Gagal menghubungi API!";
+      }
+    }
+  </script>
+</body>
+</html>
